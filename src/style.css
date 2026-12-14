@@ -40,17 +40,18 @@ a {
 
 .brand {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
   padding: 0 4px 36px;
 }
 
 .brand img {
-  width: 68px;
-  height: 68px;
-  padding: 5px;
+  width: 195px;
+  height: 58px;
+  padding: 4px 6px;
   background: #ffffff;
-  border-radius: 10px;
+  border-radius: 8px;
   object-fit: contain;
   flex-shrink: 0;
 }
