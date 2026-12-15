@@ -18,6 +18,7 @@ import { supabase } from './supabase';
 function App() {
   const [leituras, setLeituras] = useState([]);
 const [carregando, setCarregando] = useState(true);
+  const [mesSelecionado, setMesSelecionado] = useState(1);
 
 useEffect(() => {
   async function carregarLeituras() {
