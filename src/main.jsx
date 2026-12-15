@@ -9,7 +9,8 @@ import {
   Menu,
   BookMarked,
   ArrowRight,
-  Clock3
+  Clock3,
+  CheckCircle2
 } from 'lucide-react';
 import logo from '../LOGO - ADVEC.png';
 import './style.css';
