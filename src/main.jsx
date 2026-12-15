@@ -162,11 +162,11 @@ useEffect(() => {
           {leituras.length} leituras cadastradas no plano.
         </p>
         <div>
-          {leituras.slice(0, 7).map((leitura) => (
-            <p key={`${leitura.mes}-${leitura.dia}`}>
-              Dia {leitura.dia}/{leitura.mes}: {leitura.referencia}
-            </p>
-          ))}
+          {leiturasDoMes.map((leitura) => (
+  <p key={`${leitura.mes}-${leitura.dia}`}>
+    Dia {leitura.dia}/{leitura.mes}: {leitura.referencia}
+  </p>
+))}
         </div>
       </>
     ) : (
