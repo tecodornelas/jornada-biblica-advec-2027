@@ -1,4 +1,3 @@
-@@ -1,20 +1,128 @@
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -137,3 +136,11 @@ function App() {
         </div>
       </section>
     </main>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
