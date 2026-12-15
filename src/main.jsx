@@ -34,7 +34,7 @@ const [carregando, setCarregando] = useState(true);
   'Dezembro'
 ];
   const leiturasDoMes = leituras.filter(
-  (leitura) => leitura.mes === mesSelecionado
+  (leitura) => Number(leitura.mes) === mesSelecionado
 );
 
 useEffect(() => {
