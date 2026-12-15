@@ -117,48 +117,34 @@ useEffect(() => {
           </div>
 
           <section className="feature-grid">
-            <article className="feature-card">
-              <div className="feature-icon">
-                <BookMarked size={23} />
-              </div>
-              <span className="card-label">LEITURA DIÁRIA</span>
-              <h3>Plano de leitura</h3>
-              <p>
-                Acompanhe as referências bíblicas de cada dia da jornada.
-              </p>
-              <span className="card-link">
-                Em breve <ArrowRight size={16} />
-              </span>
-            </article>
+  <article className="feature-card">
+    <div className="feature-icon">
+      <BookMarked size={23} />
+    </div>
 
-            <article className="feature-card">
-              <div className="feature-icon">
-                <CalendarDays size={23} />
-              </div>
-              <span className="card-label">ORGANIZAÇÃO</span>
-              <h3>Calendário</h3>
-              <p>
-                Visualize as leituras organizadas ao longo de 2027.
-              </p>
-              <span className="card-link">
-                Em breve <ArrowRight size={16} />
-              </span>
-            </article>
+    <span className="card-label">PLANO DE LEITURA</span>
+    <h3>Leituras de 2027</h3>
 
-            <article className="feature-card">
-              <div className="feature-icon">
-                <ChartNoAxesCombined size={23} />
-              </div>
-              <span className="card-label">ACOMPANHAMENTO</span>
-              <h3>Meu progresso</h3>
-              <p>
-                Acompanhe sua caminhada e suas leituras concluídas.
-              </p>
-              <span className="card-link">
-                Em breve <ArrowRight size={16} />
-              </span>
-            </article>
-          </section>
+    {carregando ? (
+      <p>Carregando plano de leitura...</p>
+    ) : leituras.length > 0 ? (
+      <>
+        <p>
+          {leituras.length} leituras cadastradas no plano.
+        </p>
+        <div>
+          {leituras.slice(0, 7).map((leitura) => (
+            <p key={`${leitura.mes}-${leitura.dia}`}>
+              Dia {leitura.dia}/{leitura.mes}: {leitura.referencia}
+            </p>
+          ))}
+        </div>
+      </>
+    ) : (
+      <p>Não foi possível carregar as leituras.</p>
+    )}
+  </article>
+</section>
 
           <section className="quote-card">
             <div className="quote-icon">
