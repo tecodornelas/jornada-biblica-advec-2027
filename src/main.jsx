@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from 'react';;
+import React, { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import {
   BookOpen,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import logo from '../LOGO - ADVEC.png';
 import './style.css';
+import { supabase } from './supabase';
 
 function App() {
   return (
