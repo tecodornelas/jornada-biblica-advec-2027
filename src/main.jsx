@@ -33,6 +33,9 @@ const [carregando, setCarregando] = useState(true);
   'Novembro',
   'Dezembro'
 ];
+  const leiturasDoMes = leituras.filter(
+  (leitura) => leitura.mes === mesSelecionado
+);
 
 useEffect(() => {
   async function carregarLeituras() {
