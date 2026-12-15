@@ -107,15 +107,25 @@ useEffect(() => {
       </aside>
 
       <section className="main-area">
-        <header className="topbar">
-          <button className="mobile-menu" aria-label="Menu">
-            <Menu size={22} />
-          </button>
-          <span className="breadcrumb">Jornada Bíblica / Início</span>
-          <div className="topbar-year">
-            2027 — O ANO DA UNIDADE
-          </div>
-        </header>
+       
+<header className="topbar">
+  <button className="mobile-menu" aria-label="Menu">
+    <Menu size={22} />
+  </button>
+
+  <span className="breadcrumb">Jornada Bíblica / Início</span>
+
+  <div className="topbar-year">
+    2027 — O ANO DA UNIDADE
+  </div>
+
+  {sessao && (
+    <div className="user-info">
+      {sessao.user.email}
+    </div>
+  )}
+</header>
+
 
         <div className="content">
           <section className="welcome-card">
