@@ -20,6 +20,20 @@ function App() {
   const [leituras, setLeituras] = useState([]);
 const [carregando, setCarregando] = useState(true);
   const [mesSelecionado, setMesSelecionado] = useState(1);
+  const [sessao, setSessao] = useState(null);
+
+useEffect(() => {
+  supabase.auth.getSession().then(({ data: { session } }) => {
+    setSessao(session);
+  });
+
+  const { data: { subscription } } =
+    supabase.auth.onAuthStateChange((_event, session) => {
+      setSessao(session);
+    });
+
+  return () => subscription.unsubscribe();
+}, []);
   const meses = [
   'Janeiro',
   'Fevereiro',
