@@ -16,6 +16,29 @@ import './style.css';
 import { supabase } from './supabase';
 
 function App() {
+  const [leituras, setLeituras] = useState([]);
+const [carregando, setCarregando] = useState(true);
+
+useEffect(() => {
+  async function carregarLeituras() {
+    const { data, error } = await supabase
+      .from('reading_plan')
+      .select('ano, mes, dia, referencia')
+      .eq('ano', 2027)
+      .order('mes', { ascending: true })
+      .order('dia', { ascending: true });
+
+    if (error) {
+      console.error('Erro ao carregar leituras:', error);
+    } else {
+      setLeituras(data || []);
+    }
+
+    setCarregando(false);
+  }
+
+  carregarLeituras();
+}, []);
   return (
     <main className="layout">
       <aside className="sidebar">
