@@ -119,11 +119,18 @@ useEffect(() => {
     2027 — O ANO DA UNIDADE
   </div>
 
-  {sessao && (
-    <div className="user-info">
-      {sessao.user.email}
-    </div>
-  )}
+ {sessao ? (
+  <div className="user-info">
+    {sessao.user.email}
+    <button onClick={() => supabase.auth.signOut()}>
+      Sair
+    </button>
+  </div>
+) : (
+  <button className="gold-button">
+    Entrar / Cadastrar
+  </button>
+)}
 </header>
 
 
