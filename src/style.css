@@ -382,3 +382,29 @@ footer {
     font-size: 24px;
   }
 }
+
+/* Acesso do participante */
+.topbar .gold-button {
+  margin-top: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  border: none;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #142943;
+  font-size: 12px;
+}
+
+.user-info button {
+  background: #142943;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+
