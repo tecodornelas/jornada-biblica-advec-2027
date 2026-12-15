@@ -19,6 +19,20 @@ function App() {
   const [leituras, setLeituras] = useState([]);
 const [carregando, setCarregando] = useState(true);
   const [mesSelecionado, setMesSelecionado] = useState(1);
+  const meses = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro'
+];
 
 useEffect(() => {
   async function carregarLeituras() {
