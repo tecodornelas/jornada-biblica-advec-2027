@@ -21,6 +21,7 @@ function App() {
 const [carregando, setCarregando] = useState(true);
   const [mesSelecionado, setMesSelecionado] = useState(1);
   const [sessao, setSessao] = useState(null);
+  const [mostrarAcesso, setMostrarAcesso] = useState(false);
 
 useEffect(() => {
   supabase.auth.getSession().then(({ data: { session } }) => {
@@ -127,9 +128,12 @@ useEffect(() => {
     </button>
   </div>
 ) : (
-  <button className="gold-button">
-    Entrar / Cadastrar
-  </button>
+  <button
+  className="gold-button"
+  onClick={() => setMostrarAcesso(true)}
+>
+  Entrar / Cadastrar
+</button>
 )}
 </header>
 
