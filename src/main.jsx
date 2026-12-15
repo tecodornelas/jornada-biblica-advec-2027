@@ -182,7 +182,7 @@ useEffect(() => {
             </div>
             <div>
               <span className="eyebrow">NOSSO PROPÓSITO</span>
-              <h3>Assembleia de Deus Vitória em Cristo | Somos Um!.</h3>
+              <h3>Assembleia de Deus Vitória em Cristo | Somos Um!</h3>
               <p>2027 — O ANO DA UNIDADE</p>
             </div>
           </section>
