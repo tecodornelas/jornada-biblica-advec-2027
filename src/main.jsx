@@ -128,6 +128,17 @@ useEffect(() => {
             <div>
               <span className="eyebrow">NOSSA CAMINHADA</span>
               <h2>Jornada Bíblica 2027</h2>
+              <div className="month-selector">
+  {meses.map((mes, index) => (
+    <button
+      key={mes}
+      className={mesSelecionado === index + 1 ? 'month-button active' : 'month-button'}
+      onClick={() => setMesSelecionado(index + 1)}
+    >
+      {mes}
+    </button>
+  ))}
+</div>
               <p>
                 Prepare-se para viver um ano na presença de Deus.
               </p>
