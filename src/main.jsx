@@ -18,10 +18,17 @@ import { supabase } from './supabase';
 
 function App() {
   const [leituras, setLeituras] = useState([]);
-const [carregando, setCarregando] = useState(true);
+  const [carregando, setCarregando] = useState(true);
   const [mesSelecionado, setMesSelecionado] = useState(1);
   const [sessao, setSessao] = useState(null);
   const [mostrarAcesso, setMostrarAcesso] = useState(false);
+  const [modoAcesso, setModoAcesso] = useState('login');
+  const [nome, setNome] = useState('');
+  const [email, setEmail] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [senha, setSenha] = useState('');
+  const [mensagemAcesso, setMensagemAcesso] = useState('');
+  const [carregandoAcesso, setCarregandoAcesso] = useState(false);
 
 useEffect(() => {
   supabase.auth.getSession().then(({ data: { session } }) => {
@@ -136,7 +143,76 @@ useEffect(() => {
 </button>
 )}
 </header>
+{mostrarAcesso && (
+  <div className="access-overlay">
+    <div className="access-modal">
+      <button
+        className="close-access"
+        onClick={() => setMostrarAcesso(false)}
+      >
+        ×
+      </button>
 
+      <h2>
+        {modoAcesso === 'login' ? 'Bem-vindo de volta!' : 'Faça seu cadastro'}
+      </h2>
+
+      <p>
+        Jornada Bíblica ADVEC 2027
+      </p>
+
+      {modoAcesso === 'cadastro' && (
+        <>
+          <input
+            type="text"
+            placeholder="Nome completo"
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+          />
+
+          <input
+            type="tel"
+            placeholder="WhatsApp"
+            value={whatsapp}
+            onChange={(e) => setWhatsapp(e.target.value)}
+          />
+        </>
+      )}
+
+      <input
+        type="email"
+        placeholder="E-mail"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+
+      <input
+        type="password"
+        placeholder="Senha"
+        value={senha}
+        onChange={(e) => setSenha(e.target.value)}
+      />
+
+      <button className="gold-button">
+        {modoAcesso === 'login' ? 'Entrar' : 'Criar cadastro'}
+      </button>
+
+      <button
+        className="access-switch"
+        onClick={() => {
+          setModoAcesso(modoAcesso === 'login' ? 'cadastro' : 'login');
+          setMensagemAcesso('');
+        }}
+      >
+        {modoAcesso === 'login'
+          ? 'Ainda não tem cadastro? Cadastre-se'
+          : 'Já tem cadastro? Entrar'}
+      </button>
+
+      {mensagemAcesso && <p>{mensagemAcesso}</p>}
+    </div>
+  </div>
+)}
 
         <div className="content">
           <section className="welcome-card">
