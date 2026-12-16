@@ -22,6 +22,12 @@ function App() {
   const [carregando, setCarregando] = useState(true);
   const [mesSelecionado, setMesSelecionado] = useState(1);
   const [sessao, setSessao] = useState(null);
+  const [perfilUsuario, setPerfilUsuario] = useState(null);
+  const [mostrarPainelAdmin, setMostrarPainelAdmin] = useState(false);
+  const [participantes, setParticipantes] = useState([]);
+  const [progressoGeral, setProgressoGeral] = useState([]);
+  const [carregandoAdmin, setCarregandoAdmin] = useState(false);
+  const [participanteSelecionado, setParticipanteSelecionado] = useState(null);
   const [mostrarAcesso, setMostrarAcesso] = useState(false);
   const [modoAcesso, setModoAcesso] = useState('login');
   const [nome, setNome] = useState('');
@@ -62,7 +68,8 @@ function App() {
     }
     setCarregandoAcesso(false);
   }
-useEffect(() => {
+
+  useEffect(() => {
   supabase.auth.getSession().then(({ data: { session } }) => {
     setSessao(session);
   });
@@ -74,6 +81,73 @@ useEffect(() => {
 
   return () => subscription.unsubscribe();
 }, []);
+
+  useEffect(() => {
+  async function buscarPerfil() {
+    if (!sessao) {
+      setPerfilUsuario(null);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('perfil')
+      .eq('id', sessao.user.id)
+      .single();
+
+    if (error) {
+      console.error('Erro ao buscar perfil:', error);
+      setPerfilUsuario(null);
+      return;
+    }
+
+    setPerfilUsuario(data?.perfil ?? null);
+  }
+
+  buscarPerfil();
+}, [sessao]);
+  useEffect(() => {
+  async function buscarDadosAdmin() {
+    if (
+      !mostrarPainelAdmin ||
+      !['pastor', 'vice_dirigente', 'secretario'].includes(perfilUsuario)
+    ) {
+      return;
+    }
+
+    setCarregandoAdmin(true);
+
+    const { data: listaParticipantes, error: erroParticipantes } =
+      await supabase
+        .from('profiles')
+        .select('id, nome, email, perfil')
+        .eq('perfil', 'participante')
+        .order('nome');
+
+    if (erroParticipantes) {
+      console.error('Erro ao buscar participantes:', erroParticipantes);
+      setCarregandoAdmin(false);
+      return;
+    }
+
+    const { data: registrosProgresso, error: erroProgresso } =
+      await supabase
+        .from('reading_progress')
+        .select('user_id, plan_id, completed_at');
+
+    if (erroProgresso) {
+      console.error('Erro ao buscar progresso:', erroProgresso);
+      setCarregandoAdmin(false);
+      return;
+    }
+
+    setParticipantes(listaParticipantes || []);
+    setProgressoGeral(registrosProgresso || []);
+    setCarregandoAdmin(false);
+  }
+
+  buscarDadosAdmin();
+}, [mostrarPainelAdmin, perfilUsuario]);
   const meses = [
   'Janeiro',
   'Fevereiro',
@@ -88,6 +162,21 @@ useEffect(() => {
   'Novembro',
   'Dezembro'
 ];
+  const totalLeituras = leituras.length;
+
+const totalParticipantes = participantes.length;
+
+const totalLeiturasConcluidas = progressoGeral.length;
+
+const totalLeiturasPossiveis =
+  totalParticipantes * totalLeituras;
+
+const percentualGeral =
+  totalLeiturasPossiveis > 0
+    ? Math.round(
+        (totalLeiturasConcluidas / totalLeiturasPossiveis) * 100
+      )
+    : 0;
   const leiturasDoMes = leituras.filter(
   (leitura) => Number(leitura.mes) === mesSelecionado
 );
@@ -241,20 +330,30 @@ useEffect(() => {
     2027 — O ANO DA UNIDADE
   </div>
 
- {sessao ? (
+{sessao ? (
   <div className="user-info">
+    {['pastor', 'vice_dirigente', 'secretario'].includes(perfilUsuario) && (
+      <button
+        className="gold-button"
+        onClick={() => setMostrarPainelAdmin(true)}
+      >
+        Painel Administrativo
+      </button>
+    )}
+
     {sessao.user.email}
+
     <button onClick={() => supabase.auth.signOut()}>
       Sair
     </button>
   </div>
 ) : (
   <button
-  className="gold-button"
-  onClick={() => setMostrarAcesso(true)}
->
-  Entrar / Cadastrar
-</button>
+    className="gold-button"
+    onClick={() => setMostrarAcesso(true)}
+  >
+    Entrar / Cadastrar
+  </button>
 )}
 </header>
 {mostrarAcesso && (
@@ -337,6 +436,119 @@ useEffect(() => {
 )}
 
         <div className="content">
+          {mostrarPainelAdmin ? (
+  <section className="admin-panel">
+    <h1>Painel Administrativo</h1>
+    <p>Acompanhamento da Jornada Bíblica ADVEC 2027.</p>
+    {carregandoAdmin ? (
+  <p>Carregando dados dos participantes...</p>
+) : (
+  <>
+    <div className="admin-stats">
+      <article className="feature-card">
+        <span className="card-label">PARTICIPANTES</span>
+        <h2>{totalParticipantes}</h2>
+      </article>
+
+      <article className="feature-card">
+        <span className="card-label">LEITURAS CONCLUÍDAS</span>
+        <h2>{totalLeiturasConcluidas}</h2>
+      </article>
+
+      <article className="feature-card">
+        <span className="card-label">PROGRESSO GERAL</span>
+        <h2>{percentualGeral}%</h2>
+      </article>
+    </div>
+    {participanteSelecionado && (
+  <section className="feature-card">
+    <h2>Histórico de {participanteSelecionado.nome}</h2>
+
+    <p>
+      Leituras concluídas e pendentes na Jornada Bíblica 2027.
+    </p>
+
+    <button
+      className="gold-button"
+      onClick={() => setParticipanteSelecionado(null)}
+    >
+      Fechar histórico
+    </button>
+
+    {leituras.map((leitura) => {
+      const concluida = progressoGeral.some(
+        (item) =>
+          item.user_id === participanteSelecionado.id &&
+          item.plan_id === leitura.id
+      );
+
+      return (
+        <div
+          key={leitura.id}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            marginBottom: '10px'
+          }}
+        >
+          {concluida ? (
+            <CheckCircle2 color="green" size={18} />
+          ) : (
+            <Clock3 color="gray" size={18} />
+          )}
+
+          <span>
+            Dia {leitura.dia}/{leitura.mes}: {leitura.referencia}
+            {' — '}
+            {concluida ? 'Concluída' : 'Pendente'}
+          </span>
+        </div>
+      );
+    })}
+  </section>
+)}
+        <h2>Participantes da Jornada</h2>
+
+    <div className="admin-participants">
+      {participantes.map((participante) => {
+        const concluidas = progressoGeral.filter(
+          (item) => item.user_id === participante.id
+        ).length;
+
+        const percentual = totalLeituras > 0
+          ? Math.round((concluidas / totalLeituras) * 100)
+          : 0;
+
+        return (
+          <article className="feature-card" key={participante.id}>
+            <h3>{participante.nome}</h3>
+            <p>{participante.email}</p>
+            <strong>{concluidas} leituras concluídas</strong>
+            <p>{percentual}% de progresso</p>
+
+            <button
+              className="gold-button"
+              onClick={() => setParticipanteSelecionado(participante)}
+            >
+              Ver histórico
+            </button>
+          </article>
+        );
+      })}
+    </div>
+  </>
+)}
+
+    <button
+      className="gold-button"
+      onClick={() => setMostrarPainelAdmin(false)}
+    >
+      Voltar à Jornada
+    </button>
+  </section>
+) : (
+  <>
           <section className="welcome-card">
             <div className="welcome-text">
               <span className="eyebrow">
@@ -444,9 +656,11 @@ useEffect(() => {
           </section>
 
           <footer>
-            Assembleia de Deus Vitória em Cristo • ADVEC Taguatinga
-          </footer>
-        </div>
+  Assembleia de Deus Vitória em Cristo • ADVEC Taguatinga
+</footer>
+  </>
+)}
+</div>
       </section>
     </main>
   );
