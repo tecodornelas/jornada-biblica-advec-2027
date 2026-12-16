@@ -42,7 +42,13 @@ function App() {
 
   async function handleCadastro() {
     setMensagemAcesso('');
-
+    if (totalInscritosPublico >= 500) {
+      setModoAcesso('login');
+      setMensagemAcesso(
+        'As inscrições foram encerradas. Todas as 500 vagas foram preenchidas.'
+      );
+      return;
+    }
     if (!nome.trim() || !whatsapp.trim() || !email.trim() || !senha) {
       setMensagemAcesso('Preencha todos os campos.');
       return;
@@ -62,12 +68,32 @@ function App() {
     });
 
     if (error) {
-      setMensagemAcesso(error.message);
-    } else {
-      setMensagemAcesso(
-        'Cadastro realizado! Confira seu e-mail para confirmar sua conta.'
-      );
-    }
+  const { data: totalAtualizado } =
+    await supabase.rpc('get_participant_count');
+
+  if (totalAtualizado >= 500) {
+    setTotalInscritosPublico(totalAtualizado);
+    setModoAcesso('login');
+    setMensagemAcesso(
+      'As inscrições foram encerradas. Todas as 500 vagas foram preenchidas.'
+    );
+  } else {
+    setMensagemAcesso(
+      'Não foi possível realizar o cadastro. Confira os dados e tente novamente.'
+    );
+  }
+} else {
+  setMensagemAcesso(
+    'Cadastro realizado! Confira seu e-mail para confirmar sua conta.'
+  );
+
+  const { data: totalAtualizado, error: erroContador } =
+    await supabase.rpc('get_participant_count');
+
+  if (!erroContador) {
+    setTotalInscritosPublico(totalAtualizado ?? 0);
+  }
+}
     setCarregandoAcesso(false);
   }
 
@@ -370,11 +396,15 @@ useEffect(() => {
 ) : (
   <button
     className="gold-button"
-    onClick={() => setMostrarAcesso(true)}
-  >
-    Entrar / Cadastrar
+    onClick={() => {
+      setModoAcesso('login');
+      setMostrarAcesso(true);
+    }}
+   >
+    {totalInscritosPublico >= 500 ? 'Entrar' : 'Entrar / Cadastrar'}
   </button>
 )}
+
 </header>
 {mostrarAcesso && (
   <div className="access-overlay">
@@ -438,19 +468,21 @@ useEffect(() => {
       : 'Criar cadastro'}
 </button>
 
-<button
-  className="access-switch"
-        onClick={() => {
-          setModoAcesso(modoAcesso === 'login' ? 'cadastro' : 'login');
-          setMensagemAcesso('');
-        }}
-      >
-        {modoAcesso === 'login'
-          ? 'Ainda não tem cadastro? Cadastre-se'
-          : 'Já tem cadastro? Entrar'}
-      </button>
+{totalInscritosPublico < 500 && (
+  <button
+    className="access-switch"
+    onClick={() => {
+      setModoAcesso(modoAcesso === 'login' ? 'cadastro' : 'login');
+      setMensagemAcesso('');
+    }}
+  >
+    {modoAcesso === 'login'
+      ? 'Ainda não tem cadastro? Cadastre-se'
+      : 'Já tem cadastro? Entrar'}
+  </button>
+)}
 
-      {mensagemAcesso && <p>{mensagemAcesso}</p>}
+{mensagemAcesso && <p>{mensagemAcesso}</p>}
     </div>
   </div>
 )}
