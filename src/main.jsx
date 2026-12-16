@@ -30,6 +30,37 @@ function App() {
   const [mensagemAcesso, setMensagemAcesso] = useState('');
   const [carregandoAcesso, setCarregandoAcesso] = useState(false);
 
+
+  async function handleCadastro() {
+    setMensagemAcesso('');
+
+    if (!nome.trim() || !whatsapp.trim() || !email.trim() || !senha) {
+      setMensagemAcesso('Preencha todos os campos.');
+      return;
+    }
+
+    setCarregandoAcesso(true);
+
+    const { error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password: senha,
+      options: {
+        data: {
+          nome: nome.trim(),
+          whatsapp: whatsapp.trim()
+        }
+      }
+    });
+
+    if (error) {
+      setMensagemAcesso(error.message);
+    } else {
+      setMensagemAcesso(
+        'Cadastro realizado! Confira seu e-mail para confirmar sua conta.'
+      );
+    }
+    setCarregandoAcesso(false);
+  }
 useEffect(() => {
   supabase.auth.getSession().then(({ data: { session } }) => {
     setSessao(session);
@@ -215,7 +246,7 @@ useEffect(() => {
 
 <button
   className="gold-button"
-  onClick={modoAcesso === 'login' ? handleLogin : undefined}
+  onClick={modoAcesso === 'login' ? handleLogin : handleCadastro}
   disabled={carregandoAcesso}
 >
   {carregandoAcesso
