@@ -23,6 +23,7 @@ function App() {
   const [mesSelecionado, setMesSelecionado] = useState(1);
   const [sessao, setSessao] = useState(null);
   const [perfilUsuario, setPerfilUsuario] = useState(null);
+  const [totalInscritosPublico, setTotalInscritosPublico] = useState(0);
   const [mostrarPainelAdmin, setMostrarPainelAdmin] = useState(false);
   const [participantes, setParticipantes] = useState([]);
   const [buscaParticipante, setBuscaParticipante] = useState('');
@@ -82,7 +83,20 @@ function App() {
 
   return () => subscription.unsubscribe();
 }, []);
+useEffect(() => {
+  async function buscarTotalInscritos() {
+    const { data, error } = await supabase.rpc('get_participant_count');
 
+    if (error) {
+      console.error('Erro ao buscar total de participantes:', error);
+      return;
+    }
+
+    setTotalInscritosPublico(data ?? 0);
+  }
+
+  buscarTotalInscritos();
+}, []);
   useEffect(() => {
   async function buscarPerfil() {
     if (!sessao) {
@@ -617,6 +631,45 @@ useEffect(() => {
               <span>2027</span>
             </div>
           </section>
+
+<section className="feature-card" style={{ margin: '25px 0', padding: '24px' }}>
+  <span className="eyebrow">FAÇA PARTE DESTA JORNADA</span>
+
+  <h3>Inscrições para a Jornada Bíblica 2027</h3>
+
+  <p>
+    {totalInscritosPublico} de 500 participantes cadastrados
+  </p>
+
+  <div
+    style={{
+      width: '100%',
+      height: '12px',
+      background: '#e8edf2',
+      borderRadius: '20px',
+      overflow: 'hidden',
+      margin: '15px 0'
+    }}
+  >
+    <div
+      style={{
+        width: `${Math.min((totalInscritosPublico / 500) * 100, 100)}%`,
+        height: '100%',
+        background: '#d9b96f',
+        borderRadius: '20px',
+        transition: 'width 0.4s ease'
+      }}
+    />
+  </div>
+
+  <strong>
+    {Math.max(0, 500 - totalInscritosPublico)} vagas disponíveis
+  </strong>
+
+  {totalInscritosPublico >= 500 && (
+    <p>As inscrições foram encerradas. Todas as vagas foram preenchidas!</p>
+  )}
+</section>
 
           <div className="section-heading" id="leituras">
             <div>
