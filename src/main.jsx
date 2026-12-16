@@ -80,6 +80,26 @@ useEffect(() => {
 
   carregarLeituras();
 }, []);
+  async function handleLogin() {
+    setMensagemAcesso('');
+    setCarregandoAcesso(true);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password: senha
+    });
+
+    if (error) {
+      setMensagemAcesso('E-mail ou senha incorretos. Confira seus dados.');
+    } else {
+      setMostrarAcesso(false);
+      setSenha('');
+      setMensagemAcesso('');
+    }
+
+    setCarregandoAcesso(false);
+  }
+
   return (
     <main className="layout">
       <aside className="sidebar">
@@ -186,19 +206,27 @@ useEffect(() => {
         onChange={(e) => setEmail(e.target.value)}
       />
 
-      <input
-        type="password"
-        placeholder="Senha"
-        value={senha}
-        onChange={(e) => setSenha(e.target.value)}
-      />
+     <input
+  type="password"
+  placeholder="Senha"
+  value={senha}
+  onChange={(e) => setSenha(e.target.value)}
+/>
 
-      <button className="gold-button">
-        {modoAcesso === 'login' ? 'Entrar' : 'Criar cadastro'}
-      </button>
+<button
+  className="gold-button"
+  onClick={modoAcesso === 'login' ? handleLogin : undefined}
+  disabled={carregandoAcesso}
+>
+  {carregandoAcesso
+    ? 'Aguarde...'
+    : modoAcesso === 'login'
+      ? 'Entrar'
+      : 'Criar cadastro'}
+</button>
 
-      <button
-        className="access-switch"
+<button
+  className="access-switch"
         onClick={() => {
           setModoAcesso(modoAcesso === 'login' ? 'cadastro' : 'login');
           setMensagemAcesso('');
