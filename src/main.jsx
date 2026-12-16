@@ -18,6 +18,7 @@ import { supabase } from './supabase';
 
 function App() {
   const [leituras, setLeituras] = useState([]);
+  const [leiturasConcluidas, setLeiturasConcluidas] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [mesSelecionado, setMesSelecionado] = useState(1);
   const [sessao, setSessao] = useState(null);
@@ -95,7 +96,7 @@ useEffect(() => {
   async function carregarLeituras() {
     const { data, error } = await supabase
       .from('reading_plan')
-      .select('ano, mes, dia, referencia')
+      .select('id, ano, mes, dia, referencia')
       .eq('ano', 2027)
       .order('mes', { ascending: true })
       .order('dia', { ascending: true });
@@ -111,6 +112,68 @@ useEffect(() => {
 
   carregarLeituras();
 }, []);
+  useEffect(() => {
+  async function carregarProgresso() {
+    if (!sessao) {
+      setLeiturasConcluidas([]);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from('reading_progress')
+      .select('plan_id')
+      .eq('user_id', sessao.user.id);
+
+    if (error) {
+      console.error('Erro ao carregar progresso:', error);
+    } else {
+      setLeiturasConcluidas(data.map((item) => item.plan_id));
+    }
+  }
+
+  carregarProgresso();
+}, [sessao]);
+  async function handleMarcarLeitura(leitura) {
+  if (!sessao) {
+    setMostrarAcesso(true);
+    setMensagemAcesso('Entre na sua conta para marcar suas leituras.');
+    return;
+  }
+
+  const jaConcluida = leiturasConcluidas.includes(leitura.id);
+
+  if (jaConcluida) {
+    const { error } = await supabase
+      .from('reading_progress')
+      .delete()
+      .eq('user_id', sessao.user.id)
+      .eq('plan_id', leitura.id);
+
+    if (error) {
+      console.error('Erro ao desmarcar leitura:', error);
+      return;
+    }
+
+    setLeiturasConcluidas((atual) =>
+      atual.filter((id) => id !== leitura.id)
+    );
+  } else {
+    const { error } = await supabase
+      .from('reading_progress')
+      .insert({
+        user_id: sessao.user.id,
+        plan_id: leitura.id,
+        completed_at: new Date().toISOString()
+      });
+
+    if (error) {
+      console.error('Erro ao marcar leitura:', error);
+      return;
+    }
+
+    setLeiturasConcluidas((atual) => [...atual, leitura.id]);
+  }
+}
   async function handleLogin() {
     setMensagemAcesso('');
     setCarregandoAcesso(true);
@@ -333,10 +396,33 @@ useEffect(() => {
           {leituras.length} leituras cadastradas no plano.
         </p>
         <div>
-          {leiturasDoMes.map((leitura) => (
-  <p key={`${leitura.mes}-${leitura.dia}`}>
-    Dia {leitura.dia}/{leitura.mes}: {leitura.referencia}
-  </p>
+    {!sessao && (
+  <p>Entre na sua conta para marcar suas leituras.</p>
+)}
+
+{leiturasDoMes.map((leitura) => (
+  <label
+    key={leitura.id}
+    style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
+      marginBottom: '12px',
+      cursor: sessao ? 'pointer' : 'default'
+    }}
+  >
+    {sessao && (
+      <input
+        type="checkbox"
+        checked={leiturasConcluidas.includes(leitura.id)}
+        onChange={() => handleMarcarLeitura(leitura)}
+      />
+    )}
+
+    <span>
+      Dia {leitura.dia}/{leitura.mes}: {leitura.referencia}
+    </span>
+  </label>
 ))}
         </div>
       </>
