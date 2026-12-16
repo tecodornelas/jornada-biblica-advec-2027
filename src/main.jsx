@@ -25,6 +25,7 @@ function App() {
   const [perfilUsuario, setPerfilUsuario] = useState(null);
   const [mostrarPainelAdmin, setMostrarPainelAdmin] = useState(false);
   const [participantes, setParticipantes] = useState([]);
+  const [buscaParticipante, setBuscaParticipante] = useState('');
   const [progressoGeral, setProgressoGeral] = useState([]);
   const [carregandoAdmin, setCarregandoAdmin] = useState(false);
   const [participanteSelecionado, setParticipanteSelecionado] = useState(null);
@@ -162,6 +163,11 @@ function App() {
   'Novembro',
   'Dezembro'
 ];
+  const participantesFiltrados = participantes.filter((participante) =>
+  participante.nome
+    ?.toLowerCase()
+    .includes(buscaParticipante.toLowerCase().trim())
+);
   const totalLeituras = leituras.length;
 
 const totalParticipantes = participantes.length;
@@ -509,9 +515,26 @@ useEffect(() => {
   </section>
 )}
         <h2>Participantes da Jornada</h2>
-
+<input
+  type="text"
+  placeholder="Buscar participante pelo nome..."
+  value={buscaParticipante}
+  onChange={(e) => setBuscaParticipante(e.target.value)}
+  style={{
+    width: '100%',
+    maxWidth: '450px',
+    padding: '14px',
+    margin: '15px 0 20px',
+    border: '1px solid #d8dee8',
+    borderRadius: '10px',
+    fontSize: '15px'
+  }}
+/>
     <div className="admin-participants">
-      {participantes.map((participante) => {
+  {participantesFiltrados.length === 0 ? (
+    <p>Nenhum participante encontrado com esse nome.</p>
+  ) : (
+    participantesFiltrados.map((participante) => {
         const concluidas = progressoGeral.filter(
           (item) => item.user_id === participante.id
         ).length;
@@ -535,8 +558,9 @@ useEffect(() => {
             </button>
           </article>
         );
-      })}
-      </div>
+          })
+  )}
+</div>
 
     <section className="feature-card" style={{ marginTop: '30px' }}>
       <h2>Relatório Geral da Jornada</h2>
