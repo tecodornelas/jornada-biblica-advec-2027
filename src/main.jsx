@@ -223,6 +223,32 @@ const percentualGeral =
         (totalLeiturasConcluidas / totalLeiturasPossiveis) * 100
       )
     : 0;
+  const dadosMensais = meses.map((mes, index) => {
+  const numeroMes = index + 1;
+
+  const leiturasMes = leituras.filter(
+    (leitura) => Number(leitura.mes) === numeroMes
+  );
+
+  const idsLeituras = leiturasMes.map((leitura) => leitura.id);
+
+  const concluidas = progressoGeral.filter(
+    (item) => idsLeituras.includes(item.plan_id)
+  ).length;
+
+  const possiveis = totalParticipantes * leiturasMes.length;
+
+  const percentual = possiveis > 0
+    ? Math.round((concluidas / possiveis) * 100)
+    : 0;
+
+  return {
+    mes,
+    concluidas,
+    possiveis,
+    percentual
+  };
+});
   const leiturasDoMes = leituras.filter(
   (leitura) => Number(leitura.mes) === mesSelecionado
 );
@@ -560,6 +586,43 @@ useEffect(() => {
     })}
   </section>
 )}
+   <section className="feature-card" style={{ marginBottom: '30px' }}>
+  <h2>Progresso mensal da igreja</h2>
+  <p>Percentual de leituras concluídas em cada mês.</p>
+
+  {dadosMensais.map((item) => (
+    <div key={item.mes} style={{ marginBottom: '16px' }}>
+      <div style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        marginBottom: '6px'
+      }}>
+        <strong>{item.mes}</strong>
+        <strong>{item.percentual}%</strong>
+      </div>
+
+      <div style={{
+        width: '100%',
+        height: '12px',
+        background: '#e8edf2',
+        borderRadius: '20px',
+        overflow: 'hidden'
+      }}>
+        <div style={{
+          width: `${item.percentual}%`,
+          height: '100%',
+          background: '#d9b96f',
+          borderRadius: '20px',
+          transition: 'width 0.4s ease'
+        }} />
+      </div>
+
+      <small>
+        {item.concluidas} de {item.possiveis} leituras concluídas
+      </small>
+    </div>
+  ))}
+</section> 
         <h2>Participantes da Jornada</h2>
 <input
   type="text"
