@@ -412,7 +412,8 @@ footer {
 .access-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 25, 43, 0.75);
+  background: rgba(10, 25, 43, 0.82);
+  backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -423,61 +424,103 @@ footer {
 .access-modal {
   background: #ffffff;
   width: 100%;
-  max-width: 420px;
-  padding: 36px;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  max-width: 440px;
+  padding: 42px 38px;
+  border-radius: 20px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.30);
+  border-top: 5px solid #d9b96f;
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 17px;
+  animation: accessAppear 0.25s ease;
+}
+
+@keyframes accessAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .access-modal h2 {
   color: #142943;
   font-family: 'Playfair Display', serif;
-  font-size: 27px;
+  font-size: 30px;
+  line-height: 1.2;
   margin: 0;
+  text-align: center;
 }
 
 .access-modal p {
-  color: #687586;
-  font-size: 14px;
-  margin: 0 0 8px;
+  color: #8993a0;
+  font-size: 13px;
+  margin: 0 0 10px;
+  text-align: center;
 }
 
 .access-modal input {
   width: 100%;
-  padding: 14px;
-  border: 1px solid #dce1e7;
-  border-radius: 8px;
+  padding: 15px 16px;
+  border: 1px solid #e0e5eb;
+  border-radius: 10px;
+  background: #f9fafc;
   font-family: 'DM Sans', sans-serif;
   font-size: 14px;
+  color: #142943;
   box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.access-modal input::placeholder {
+  color: #9aa4b1;
 }
 
 .access-modal input:focus {
   outline: none;
+  background: #ffffff;
   border-color: #d9b96f;
-  box-shadow: 0 0 0 3px rgba(217, 185, 111, 0.15);
+  box-shadow: 0 0 0 4px rgba(217, 185, 111, 0.14);
 }
 
 .access-modal .gold-button {
   width: 100%;
+  min-height: 50px;
   border: none;
+  border-radius: 10px;
+  background: #d9b96f;
+  color: #142943;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
   justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.access-modal .gold-button:hover {
+  background: #c9a653;
+  transform: translateY(-1px);
 }
 
 .close-access {
   position: absolute;
-  top: 12px;
-  right: 16px;
+  top: 13px;
+  right: 17px;
   border: none;
   background: transparent;
-  color: #687586;
-  font-size: 28px;
+  color: #8993a0;
+  font-size: 27px;
   cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.close-access:hover {
+  color: #142943;
 }
 
 .access-switch {
@@ -485,6 +528,26 @@ footer {
   border: none;
   color: #142943;
   cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
   font-size: 13px;
-  padding: 8px;
+  font-weight: 600;
+  padding: 9px;
+  transition: color 0.2s ease;
 }
+
+.access-switch:hover {
+  color: #b28b3e;
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .access-modal {
+    padding: 38px 24px 28px;
+    border-radius: 16px;
+  }
+
+  .access-modal h2 {
+    font-size: 26px;
+  }
+}
+
