@@ -536,7 +536,31 @@ useEffect(() => {
           </article>
         );
       })}
-    </div>
+      </div>
+
+    <section className="feature-card" style={{ marginTop: '30px' }}>
+      <h2>Relatório Geral da Jornada</h2>
+      <p>Acompanhamento consolidado da igreja.</p>
+
+      <div style={{ marginTop: '20px' }}>
+        <strong>Participantes cadastrados:</strong>
+        <p>{totalParticipantes}</p>
+
+        <strong>Leituras possíveis:</strong>
+        <p>{totalLeiturasPossiveis}</p>
+
+        <strong>Leituras concluídas:</strong>
+        <p>{totalLeiturasConcluidas}</p>
+
+        <strong>Leituras pendentes:</strong>
+        <p>
+          {Math.max(0, totalLeiturasPossiveis - totalLeiturasConcluidas)}
+        </p>
+
+        <strong>Percentual geral de conclusão:</strong>
+        <p>{percentualGeral}%</p>
+      </div>
+    </section>
   </>
 )}
 
