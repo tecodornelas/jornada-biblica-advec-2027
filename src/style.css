@@ -597,6 +597,7 @@ footer {
   }
 }
 
+
 @media print {
   @page {
     size: A4;
@@ -636,11 +637,8 @@ footer {
   .admin-panel h2 {
     font-size: 18px !important;
     margin: 16px 0 8px !important;
-  }
-
-  .admin-stats {
-    gap: 10px !important;
-    margin: 14px 0 18px !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
   }
 
   .admin-panel .feature-card {
@@ -649,17 +647,19 @@ footer {
     margin-bottom: 10px !important;
     box-shadow: none !important;
     border: 1px solid #dddddd !important;
-    break-inside: auto;
   }
-  .relatorio-geral-print {
+
+  /* Indicadores gerais */
+  .admin-stats .feature-card {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
-   .admin-panel .progresso-mensal-print {
-    padding: 8px !important;
-    margin-bottom: 10px !important;
+
+  /* Relatório mensal: os 12 meses juntos */
+  .progresso-mensal-print {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    padding: 10px !important;
   }
 
   .progresso-mensal-print h2 {
@@ -672,29 +672,34 @@ footer {
   }
 
   .progresso-mensal-print > div {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
     margin-bottom: 7px !important;
   }
 
-  .progresso-mensal-print > div > div:first-child {
-    margin-bottom: 2px !important;
-    font-size: 10px !important;
+  /* Participantes: cada cartão inteiro */
+  .admin-participants .feature-card {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
+
+  .admin-participants {
+    gap: 10px !important;
+    margin-top: 10px !important;
+  }
+
+  /* Relatório geral inteiro */
+  .relatorio-geral-print {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
   .relatorio-geral-print h2 {
     margin-top: 0 !important;
   }
 
   .relatorio-geral-print p {
     margin: 4px 0 8px !important;
-  }
-
-  .admin-stats .feature-card,
-  .admin-participants .feature-card {
-    break-inside: avoid;
-  }
-
-  .admin-participants {
-    gap: 10px !important;
-    margin-top: 10px !important;
   }
 
   .admin-panel h1,
