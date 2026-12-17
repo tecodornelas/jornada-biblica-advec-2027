@@ -500,7 +500,7 @@ function App() {
 
         <div className="sidebar-bottom">
           <div className="year-mark">2027</div>
-          <p>Um ano caminhando juntos na Palavra de Deus.</p>
+          <p>ADVEC | Taguatinga</p>
         </div>
       </aside>
 
