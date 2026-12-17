@@ -596,17 +596,24 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
 @media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
   body {
     background: #ffffff !important;
+    font-size: 11px !important;
   }
 
   .sidebar,
   .topbar,
   .mobile-menu,
   .access-overlay,
-  .admin-panel > button,
-  .admin-panel > div button {
+  button,
+  input {
     display: none !important;
   }
 
@@ -621,23 +628,47 @@ footer {
     background: #ffffff !important;
   }
 
-  .feature-card {
-    break-inside: avoid;
+  .admin-panel h1 {
+    font-size: 25px !important;
+    margin: 0 0 5px !important;
+  }
+
+  .admin-panel h2 {
+    font-size: 18px !important;
+    margin: 16px 0 8px !important;
+  }
+
+  .admin-stats {
+    gap: 10px !important;
+    margin: 14px 0 18px !important;
+  }
+
+  .admin-panel .feature-card {
+    min-height: 0 !important;
+    padding: 14px !important;
+    margin-bottom: 10px !important;
     box-shadow: none !important;
     border: 1px solid #dddddd !important;
+    break-inside: auto;
   }
 
-  button,
-  input {
-    display: none !important;
+  .admin-stats .feature-card,
+  .admin-participants .feature-card {
+    break-inside: avoid;
   }
 
-  h1, h2, h3 {
+  .admin-participants {
+    gap: 10px !important;
+    margin-top: 10px !important;
+  }
+
+  .admin-panel h1,
+  .admin-panel h2,
+  .admin-panel h3 {
     color: #142943 !important;
   }
 
-  @page {
-    size: A4;
-    margin: 15mm;
+  .admin-panel p {
+    line-height: 1.4 !important;
   }
 }
