@@ -1146,17 +1146,16 @@ function App() {
               </section>
 
               <section className="quote-card">
-                <div className="quote-icon">
-                  <Clock3 size={21} />
-                </div>
+  <div className="quote-icon">
+    <Clock3 size={21} />
+  </div>
 
-                <div>
-                  <span className="eyebrow">NOSSOS PILARES</span>
-                  <h3>Assembleia de Deus Vitória em Cristo | Somos Um!</h3>
-                  <p>VISÃO | UNIDADE | AUTORIDADE | PALAVRA DE DEUS
-
-                </div>
-              </section>
+  <div>
+    <span className="eyebrow">NOSSOS PILARES</span>
+    <h3>Assembleia de Deus Vitória em Cristo | Somos Um!</h3>
+    <p>VISÃO | UNIDADE | AUTORIDADE | PALAVRA DE DEUS</p>
+  </div>
+</section>
 
               <footer>
                 Assembleia de Deus Vitória em Cristo • ADVEC Taguatinga
