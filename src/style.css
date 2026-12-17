@@ -655,7 +655,30 @@ footer {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
+   .admin-panel .progresso-mensal-print {
+    padding: 8px !important;
+    margin-bottom: 10px !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
 
+  .progresso-mensal-print h2 {
+    margin: 5px 0 6px !important;
+    font-size: 16px !important;
+  }
+
+  .progresso-mensal-print > p {
+    margin: 4px 0 8px !important;
+  }
+
+  .progresso-mensal-print > div {
+    margin-bottom: 7px !important;
+  }
+
+  .progresso-mensal-print > div > div:first-child {
+    margin-bottom: 2px !important;
+    font-size: 10px !important;
+  }
   .relatorio-geral-print h2 {
     margin-top: 0 !important;
   }
