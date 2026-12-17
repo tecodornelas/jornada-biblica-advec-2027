@@ -610,15 +610,12 @@ footer {
   }
 
   .busca-participante-print,
-  .lista-participantes-print {
-    display: none !important;
-  }
+.lista-participantes-print,
+.participantes-print,
+.participantes-total-print {
+  display: none !important;
+}
 
-  .participantes-total-print {
-    display: block !important;
-    margin: 4px 0 12px !important;
-    font-weight: 600 !important;
-  }
   .sidebar,
   .topbar,
   .mobile-menu,
