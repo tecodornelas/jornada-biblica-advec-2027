@@ -944,8 +944,7 @@ function App() {
                   <h1>2027<br />Ano da Unidade.</h1>
 
                   <p>
-                    Um ano de dedicação às Escrituras, fortalecendo
-                    nossa fé e caminhando como uma só igreja.
+                  SOMOS 1 - Assembleia de Deus Vitória Em Cristo
                   </p>
 
                   <a className="gold-button" href="#leituras">
