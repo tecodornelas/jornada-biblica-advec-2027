@@ -633,8 +633,12 @@ useEffect(() => {
     Exportar relatório em PDF
   </button>
 </div>    
-    <h2>Participantes da Jornada</h2>
+    <h2 className="participantes-print">Participantes da Jornada</h2>
+<p className="participantes-total-print">
+  Total de participantes cadastrados: {totalParticipantes}
+</p>
 <input
+  className="busca-participante-print"
   type="text"
   placeholder="Buscar participante pelo nome..."
   value={buscaParticipante}
@@ -649,7 +653,7 @@ useEffect(() => {
     fontSize: '15px'
   }}
 />
-    <div className="admin-participants">
+    <div className="admin-participants lista-participantes-print">
   {participantesFiltrados.length === 0 ? (
     <p>Nenhum participante encontrado com esse nome.</p>
   ) : (
