@@ -604,11 +604,21 @@ footer {
     margin: 12mm;
   }
 
-  body {
+   body {
     background: #ffffff !important;
     font-size: 11px !important;
   }
 
+  .busca-participante-print,
+  .lista-participantes-print {
+    display: none !important;
+  }
+
+  .participantes-total-print {
+    display: block !important;
+    margin: 4px 0 12px !important;
+    font-weight: 600 !important;
+  }
   .sidebar,
   .topbar,
   .mobile-menu,
