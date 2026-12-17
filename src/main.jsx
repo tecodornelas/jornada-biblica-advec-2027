@@ -1151,9 +1151,10 @@ function App() {
                 </div>
 
                 <div>
-                  <span className="eyebrow">NOSSO PROPÓSITO</span>
+                  <span className="eyebrow">NOSSOS PILARES</span>
                   <h3>Assembleia de Deus Vitória em Cristo | Somos Um!</h3>
-                  <p>2027 — O ANO DA UNIDADE</p>
+                  <p>VISÃO | UNIDADE | AUTORIDADE | PALAVRA DE DEUS
+
                 </div>
               </section>
 
