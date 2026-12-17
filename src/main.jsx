@@ -681,7 +681,7 @@ useEffect(() => {
   )}
 </div>
 
-    <section className="feature-card" style={{ marginTop: '30px' }}>
+    <section className="feature-card relatorio-geral-print" style={{ marginTop: '30px' }}>
       <h2>Relatório Geral da Jornada</h2>
       <p>Acompanhamento consolidado da igreja.</p>
 
