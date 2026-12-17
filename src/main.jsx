@@ -938,7 +938,7 @@ function App() {
               <section className="welcome-card">
                 <div className="welcome-text">
                   <span className="eyebrow">
-                    UMA JORNADA DE FÉ E UNIDADE
+                    ADVEC | Taguatinga
                   </span>
 
                   <h1>2027<br />Ano da Unidade.</h1>
