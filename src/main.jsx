@@ -10,7 +10,8 @@ import {
   BookMarked,
   ArrowRight,
   Clock3,
-  CheckCircle2
+  CheckCircle2,
+  Printer
 } from 'lucide-react';
 import logo from '../LOGO - ADVEC.png';
 import './style.css';
@@ -623,7 +624,16 @@ useEffect(() => {
     </div>
   ))}
 </section> 
-        <h2>Participantes da Jornada</h2>
+    <div style={{ marginBottom: '20px', textAlign: 'right' }}>
+  <button
+    className="gold-button"
+    onClick={() => window.print()}
+  >
+    <Printer size={18} style={{ marginRight: '8px' }} />
+    Exportar relatório em PDF
+  </button>
+</div>    
+    <h2>Participantes da Jornada</h2>
 <input
   type="text"
   placeholder="Buscar participante pelo nome..."
