@@ -42,6 +42,26 @@ function App() {
   const [novaSenha, setNovaSenha] = useState('');
   const [confirmarNovaSenha, setConfirmarNovaSenha] = useState('');
   const [modoRecuperacao, setModoRecuperacao] = useState(false);
+  const [ranking, setRanking] = useState([]);
+  const [carregandoRanking, setCarregandoRanking] = useState(true);
+    async function buscarRanking() {
+    setCarregandoRanking(true);
+
+    const { data, error } = await supabase.rpc('get_public_ranking');
+
+    if (error) {
+      console.error('Erro ao buscar ranking:', error);
+      setRanking([]);
+    } else {
+      setRanking(data || []);
+    }
+
+    setCarregandoRanking(false);
+  }
+
+  useEffect(() => {
+    buscarRanking();
+  }, []);
 
   async function handleCadastro() {
     setMensagemAcesso('');
@@ -452,6 +472,7 @@ function App() {
       setLeiturasConcluidas((atual) =>
         atual.filter((id) => id !== leitura.id)
       );
+      await buscarRanking();
     } else {
       const { error } = await supabase
         .from('reading_progress')
@@ -467,6 +488,7 @@ function App() {
       }
 
       setLeiturasConcluidas((atual) => [...atual, leitura.id]);
+            await buscarRanking();
     }
   }
 
@@ -1001,7 +1023,53 @@ function App() {
                   </p>
                 )}
               </section>
+              <section className="feature-card ranking-section">
+                <div className="ranking-heading">
+                  <span className="eyebrow">JORNADA BÍBLICA ADVEC 2027</span>
+                  <h2>Ranking da Jornada</h2>
+                  <p>Os 7 participantes com maior percentual de leitura.</p>
+                </div>
 
+                {carregandoRanking ? (
+                  <p>Carregando ranking...</p>
+                ) : ranking.length > 0 ? (
+                  <div className="ranking-list">
+                    {ranking.map((participante, index) => (
+                      <article
+                        className="ranking-item"
+                        key={`${participante.nome}-${index}`}
+                      >
+                        <div className="ranking-position">
+                          {index + 1}º
+                        </div>
+
+                        <div className="ranking-person">
+                          <strong>{participante.nome}</strong>
+                          <span>
+                            {participante.leituras_concluidas} leituras concluídas
+                          </span>
+
+                          <div className="ranking-progress">
+                            <div
+                              style={{
+                                width: `${participante.percentual}%`
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        <strong className="ranking-percent">
+                          {participante.percentual}%
+                        </strong>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <p>
+                    O ranking será exibido assim que houver participantes cadastrados.
+                  </p>
+                )}
+              </section>
               <div className="section-heading" id="leituras">
                 <div>
                   <span className="eyebrow">NOSSA CAMINHADA</span>
