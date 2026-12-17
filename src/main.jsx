@@ -44,7 +44,8 @@ function App() {
   const [modoRecuperacao, setModoRecuperacao] = useState(false);
   const [ranking, setRanking] = useState([]);
   const [carregandoRanking, setCarregandoRanking] = useState(true);
-    async function buscarRanking() {
+
+  async function buscarRanking() {
     setCarregandoRanking(true);
 
     const { data, error } = await supabase.rpc('get_public_ranking');
@@ -472,6 +473,7 @@ function App() {
       setLeiturasConcluidas((atual) =>
         atual.filter((id) => id !== leitura.id)
       );
+
       await buscarRanking();
     } else {
       const { error } = await supabase
@@ -488,7 +490,8 @@ function App() {
       }
 
       setLeiturasConcluidas((atual) => [...atual, leitura.id]);
-            await buscarRanking();
+
+      await buscarRanking();
     }
   }
 
@@ -966,7 +969,7 @@ function App() {
                   <h1>2027<br />Ano da Unidade.</h1>
 
                   <p>
-                  SOMOS 1 - Assembleia de Deus Vitória Em Cristo
+                    SOMOS 1 - Assembleia de Deus Vitória Em Cristo
                   </p>
 
                   <a className="gold-button" href="#leituras">
@@ -1023,6 +1026,7 @@ function App() {
                   </p>
                 )}
               </section>
+
               <section className="feature-card ranking-section">
                 <div className="ranking-heading">
                   <span className="eyebrow">JORNADA BÍBLICA ADVEC 2027</span>
@@ -1045,17 +1049,6 @@ function App() {
 
                         <div className="ranking-person">
                           <strong>{participante.nome}</strong>
-                          <span>
-                            {participante.leituras_concluidas} leituras concluídas
-                          </span>
-
-                          <div className="ranking-progress">
-                            <div
-                              style={{
-                                width: `${participante.percentual}%`
-                              }}
-                            />
-                          </div>
                         </div>
 
                         <strong className="ranking-percent">
@@ -1070,6 +1063,7 @@ function App() {
                   </p>
                 )}
               </section>
+
               <div className="section-heading" id="leituras">
                 <div>
                   <span className="eyebrow">NOSSA CAMINHADA</span>
