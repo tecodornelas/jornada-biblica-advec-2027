@@ -596,3 +596,48 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .sidebar,
+  .topbar,
+  .mobile-menu,
+  .access-overlay,
+  .admin-panel > button,
+  .admin-panel > div button {
+    display: none !important;
+  }
+
+  .main-area,
+  .content,
+  .admin-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
+  .feature-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid #dddddd !important;
+  }
+
+  button,
+  input {
+    display: none !important;
+  }
+
+  h1, h2, h3 {
+    color: #142943 !important;
+  }
+
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+}
