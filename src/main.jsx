@@ -941,7 +941,7 @@ function App() {
                     UMA JORNADA DE FÉ E UNIDADE
                   </span>
 
-                  <h1>2027-<br />Ano da Unidade.</h1>
+                  <h1>2027<br />Ano da Unidade.</h1>
 
                   <p>
                     Um ano de dedicação às Escrituras, fortalecendo
