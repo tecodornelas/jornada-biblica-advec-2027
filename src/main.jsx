@@ -44,6 +44,7 @@ function App() {
   const [modoRecuperacao, setModoRecuperacao] = useState(false);
   const [ranking, setRanking] = useState([]);
   const [carregandoRanking, setCarregandoRanking] = useState(true);
+  const [secaoAtiva, setSecaoAtiva] = useState('inicio');
 
   async function buscarRanking() {
     setCarregandoRanking(true);
@@ -363,6 +364,10 @@ function App() {
   const totalParticipantes = participantes.length;
   const totalLeiturasConcluidas = progressoGeral.length;
 
+  const percentualProgresso = totalLeituras > 0
+    ? Math.round((leiturasConcluidas.length / totalLeituras) * 100)
+    : 0;
+
   const totalLeiturasPossiveis =
     totalParticipantes * totalLeituras;
 
@@ -495,6 +500,23 @@ function App() {
     }
   }
 
+  function navegarPara(secao) {
+    setSecaoAtiva(secao);
+
+    if (secao === 'inicio') {
+      setMostrarPainelAdmin(false);
+    }
+
+    if (secao === 'meu-progresso' && !sessao) {
+      setMostrarAcesso(true);
+      setModoAcesso('login');
+      setModoRecuperacao(false);
+      setMensagemAcesso(
+        'Entre na sua conta para consultar seu progresso individual.'
+      );
+    }
+  }
+
   return (
     <main className="layout">
       <aside className="sidebar">
@@ -509,16 +531,35 @@ function App() {
         <div className="menu-label">MENU PRINCIPAL</div>
 
         <nav className="navigation">
-          <a className="nav-item active" href="#">
+          <a
+            className={`nav-item ${secaoAtiva === 'inicio' ? 'active' : ''}`}
+            href="#inicio"
+            onClick={() => navegarPara('inicio')}
+          >
             <Home size={19} /> Início
           </a>
-          <a className="nav-item" href="#">
+
+          <a
+            className={`nav-item ${secaoAtiva === 'leituras' ? 'active' : ''}`}
+            href="#leituras"
+            onClick={() => navegarPara('leituras')}
+          >
             <BookOpen size={19} /> Plano de leitura
           </a>
-          <a className="nav-item" href="#">
+
+          <a
+            className={`nav-item ${secaoAtiva === 'calendario' ? 'active' : ''}`}
+            href="#calendario"
+            onClick={() => navegarPara('calendario')}
+          >
             <CalendarDays size={19} /> Calendário
           </a>
-          <a className="nav-item" href="#">
+
+          <a
+            className={`nav-item ${secaoAtiva === 'meu-progresso' ? 'active' : ''}`}
+            href="#meu-progresso"
+            onClick={() => navegarPara('meu-progresso')}
+          >
             <ChartNoAxesCombined size={19} /> Meu progresso
           </a>
         </nav>
@@ -960,7 +1001,7 @@ function App() {
             </section>
           ) : (
             <>
-              <section className="welcome-card">
+              <section className="welcome-card" id="inicio">
                 <div className="welcome-text">
                   <span className="eyebrow">
                     ADVEC | Taguatinga
@@ -972,7 +1013,11 @@ function App() {
                     SOMOS 1 - Assembleia de Deus Vitória Em Cristo
                   </p>
 
-                  <a className="gold-button" href="#leituras">
+                  <a
+                    className="gold-button"
+                    href="#leituras"
+                    onClick={() => navegarPara('leituras')}
+                  >
                     Conheça a jornada <ArrowRight size={17} />
                   </a>
                 </div>
@@ -1069,7 +1114,7 @@ function App() {
                   <span className="eyebrow">NOSSA CAMINHADA</span>
                   <h2>Jornada Bíblica 2027</h2>
 
-                  <div className="month-selector">
+                  <div className="month-selector" id="calendario">
                     {meses.map((mes, index) => (
                       <button
                         key={mes}
@@ -1145,17 +1190,96 @@ function App() {
                 </article>
               </section>
 
-              <section className="quote-card">
-  <div className="quote-icon">
-    <Clock3 size={21} />
-  </div>
+              <section
+                className="feature-card"
+                id="meu-progresso"
+                style={{ margin: '25px 0', padding: '24px' }}
+              >
+                <span className="eyebrow">SUA CAMINHADA</span>
+                <h2>Meu progresso</h2>
 
-  <div>
-    <span className="eyebrow">NOSSOS PILARES</span>
-    <h3>Assembleia de Deus Vitória em Cristo | Somos Um!</h3>
-    <p>VISÃO | UNIDADE | AUTORIDADE | PALAVRA DE DEUS</p>
-  </div>
-</section>
+                {!sessao ? (
+                  <>
+                    <p>
+                      Entre na sua conta para acompanhar suas leituras concluídas
+                      e seu progresso na Jornada Bíblica 2027.
+                    </p>
+
+                    <button
+                      className="gold-button"
+                      onClick={() => {
+                        setModoAcesso('login');
+                        setModoRecuperacao(false);
+                        setMensagemAcesso('');
+                        setMostrarAcesso(true);
+                      }}
+                    >
+                      Entrar para consultar meu progresso
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      Acompanhe seu desenvolvimento pessoal na leitura bíblica.
+                    </p>
+
+                    <div className="admin-stats">
+                      <article className="feature-card">
+                        <span className="card-label">LEITURAS CONCLUÍDAS</span>
+                        <h2>{leiturasConcluidas.length}</h2>
+                      </article>
+
+                      <article className="feature-card">
+                        <span className="card-label">TOTAL DO PLANO</span>
+                        <h2>{totalLeituras}</h2>
+                      </article>
+
+                      <article className="feature-card">
+                        <span className="card-label">MEU PROGRESSO</span>
+                        <h2>{percentualProgresso}%</h2>
+                      </article>
+                    </div>
+
+                    <div
+                      style={{
+                        width: '100%',
+                        height: '12px',
+                        background: '#e8edf2',
+                        borderRadius: '20px',
+                        overflow: 'hidden',
+                        margin: '18px 0'
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${Math.min(percentualProgresso, 100)}%`,
+                          height: '100%',
+                          background: '#d9b96f',
+                          borderRadius: '20px',
+                          transition: 'width 0.4s ease'
+                        }}
+                      />
+                    </div>
+
+                    <p>
+                      {Math.max(0, totalLeituras - leiturasConcluidas.length)}
+                      {' '}leituras restantes para concluir o plano.
+                    </p>
+                  </>
+                )}
+              </section>
+
+              <section className="quote-card">
+                <div className="quote-icon">
+                  <Clock3 size={21} />
+                </div>
+
+                <div>
+                  <span className="eyebrow">NOSSOS PILARES</span>
+                  <h3>Assembleia de Deus Vitória em Cristo | Somos Um!</h3>
+                  <p>VISÃO | UNIDADE | AUTORIDADE | PALAVRA DE DEUS</p>
+                </div>
+              </section>
 
               <footer>
                 Assembleia de Deus Vitória em Cristo • ADVEC Taguatinga
