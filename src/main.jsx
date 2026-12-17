@@ -172,20 +172,36 @@ useEffect(() => {
       return;
     }
 
-    const { data: registrosProgresso, error: erroProgresso } =
-      await supabase
-        .from('reading_progress')
-        .select('user_id, plan_id, completed_at');
+   
+const todosRegistrosProgresso = [];
+let inicio = 0;
+const limite = 1000;
 
-    if (erroProgresso) {
-      console.error('Erro ao buscar progresso:', erroProgresso);
-      setCarregandoAdmin(false);
-      return;
-    }
+while (true) {
+  const { data: loteProgresso, error: erroProgresso } =
+    await supabase
+      .from('reading_progress')
+      .select('user_id, plan_id, completed_at')
+      .range(inicio, inicio + limite - 1);
 
-    setParticipantes(listaParticipantes || []);
-    setProgressoGeral(registrosProgresso || []);
+  if (erroProgresso) {
+    console.error('Erro ao buscar progresso:', erroProgresso);
     setCarregandoAdmin(false);
+    return;
+  }
+
+  todosRegistrosProgresso.push(...(loteProgresso || []));
+
+  if (!loteProgresso || loteProgresso.length < limite) {
+    break;
+  }
+
+  inicio += limite;
+}
+
+setParticipantes(listaParticipantes || []);
+setProgressoGeral(todosRegistrosProgresso);
+setCarregandoAdmin(false);
   }
 
   buscarDadosAdmin();
