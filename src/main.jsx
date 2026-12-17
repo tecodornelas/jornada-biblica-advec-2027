@@ -587,7 +587,7 @@ useEffect(() => {
     })}
   </section>
 )}
-   <section className="feature-card" style={{ marginBottom: '30px' }}>
+   <section className="feature-card progresso-mensal-print" style={{ marginBottom: '30px' }}>
   <h2>Progresso mensal da igreja</h2>
   <p>Percentual de leituras concluídas em cada mês.</p>
 
