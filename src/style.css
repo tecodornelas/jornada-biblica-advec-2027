@@ -597,24 +597,23 @@ footer {
   }
 }
 
-
 @media print {
   @page {
     size: A4;
     margin: 12mm;
   }
 
-   body {
+  body {
     background: #ffffff !important;
     font-size: 11px !important;
   }
 
-  .busca-participante-print,
-.lista-participantes-print,
-.participantes-print,
-.participantes-total-print {
-  display: none !important;
-}
+  .admin-panel .participantes-print,
+  .admin-panel .participantes-total-print,
+  .admin-panel .busca-participante-print,
+  .admin-panel .lista-participantes-print {
+    display: none !important;
+  }
 
   .sidebar,
   .topbar,
