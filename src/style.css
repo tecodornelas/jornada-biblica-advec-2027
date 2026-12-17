@@ -651,6 +651,18 @@ footer {
     border: 1px solid #dddddd !important;
     break-inside: auto;
   }
+  .relatorio-geral-print {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .relatorio-geral-print h2 {
+    margin-top: 0 !important;
+  }
+
+  .relatorio-geral-print p {
+    margin: 4px 0 8px !important;
+  }
 
   .admin-stats .feature-card,
   .admin-participants .feature-card {
