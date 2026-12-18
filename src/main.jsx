@@ -314,34 +314,65 @@ function App() {
     setCarregandoProgresso(false);
   }
 
+  // CORREÇÃO: carrega todos os 1.189 capítulos em páginas de até 1.000.
   async function carregarDadosIniciais() {
     setCarregando(true);
 
-    const [plano, biblia] = await Promise.all([
-      supabase
-        .from('reading_plan')
-        .select('id, ano, mes, dia, referencia')
-        .eq('ano', 2027)
-        .order('mes')
-        .order('dia'),
+    const { data: planoData, error: planoError } = await supabase
+      .from('reading_plan')
+      .select('id, ano, mes, dia, referencia')
+      .eq('ano', 2027)
+      .order('mes')
+      .order('dia');
 
-      supabase
-        .from('bible_chapters')
-        .select('livro, capitulo, classificacao, tema_principal')
-        .order('livro')
-        .order('capitulo')
-    ]);
-
-    if (plano.error) {
-      console.error('Erro ao carregar plano:', plano.error);
+    if (planoError) {
+      console.error('Erro ao carregar plano:', planoError);
+      setLeituras([]);
     } else {
-      setLeituras(plano.data || []);
+      setLeituras(planoData || []);
     }
 
-    if (biblia.error) {
-      console.error('Erro ao carregar catálogo:', biblia.error);
-    } else {
-      setCatalogo(biblia.data || []);
+    const catalogoCompleto = [];
+    const limite = 1000;
+    let inicio = 0;
+
+    try {
+      while (true) {
+        const { data, error } = await supabase
+          .from('bible_chapters')
+          .select('livro, capitulo, classificacao, tema_principal')
+          .order('livro')
+          .order('capitulo')
+          .range(inicio, inicio + limite - 1);
+
+        if (error) {
+          throw error;
+        }
+
+        catalogoCompleto.push(...(data || []));
+
+        if (!data || data.length < limite) {
+          break;
+        }
+
+        inicio += limite;
+      }
+
+      setCatalogo(catalogoCompleto);
+
+      console.log(
+        'Catálogo bíblico carregado:',
+        catalogoCompleto.length,
+        'capítulos'
+      );
+
+      console.log(
+        'Livros disponíveis:',
+        new Set(catalogoCompleto.map((item) => item.livro)).size
+      );
+    } catch (error) {
+      console.error('Erro ao carregar catálogo:', error);
+      setCatalogo([]);
     }
 
     setCarregando(false);
