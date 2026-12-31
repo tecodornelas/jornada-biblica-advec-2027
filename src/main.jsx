@@ -634,8 +634,13 @@ function App() {
   async function atualizarCapitulos(referencias, marcar) {
     if (!sessao) {
       setMostrarAcesso(true);
-      setModoAcesso('login');
-      setMensagemAcesso('Entre na sua conta para marcar suas leituras.');
+      setModoRecuperacao(false);
+      setModoAcesso(totalInscritosPublico < 500 ? 'cadastro' : 'login');
+      setMensagemAcesso(
+        totalInscritosPublico < 500
+          ? 'Cadastre-se gratuitamente para marcar suas leituras e acompanhar seu progresso.'
+          : 'As inscrições atingiram o limite. Entre na sua conta para continuar.'
+      );
       return;
     }
 
@@ -1047,7 +1052,7 @@ function App() {
                       onClick={() =>
                         handleMarcarCapitulo(item.livro, item.capitulo)
                       }
-                      disabled={!sessao || carregandoProgresso}
+                      disabled={carregandoProgresso}
                       style={{
                         padding: '14px 8px',
                         borderRadius: '10px',
@@ -1056,7 +1061,7 @@ function App() {
                           : '1px solid #d8dee8',
                         background: concluido ? '#e6f4ec' : '#fff',
                         color: concluido ? '#236b45' : '#26384d',
-                        cursor: sessao ? 'pointer' : 'default',
+                        cursor: 'pointer',
                         fontWeight: 700
                       }}
                     >
@@ -1770,13 +1775,13 @@ function App() {
                                   borderRadius: '9px',
                                   background: concluida ? '#edf7f0' : '#fff',
                                   border: '1px solid #e3e8ee',
-                                  cursor: sessao ? 'pointer' : 'default'
+                                  cursor: 'pointer'
                                 }}
                               >
                                 <input
                                   type="checkbox"
                                   checked={concluida}
-                                  disabled={!sessao || capitulos.length === 0}
+                                  disabled={capitulos.length === 0}
                                   onChange={() =>
                                     handleMarcarLeituraCronologica(leitura)
                                   }
@@ -1865,7 +1870,7 @@ function App() {
                                     </h3>
                                     <button
                                       className="gold-button"
-                                      disabled={!sessao || carregandoProgresso}
+                                      disabled={carregandoProgresso}
                                       onClick={() =>
                                         handleMarcarCapitulo(
                                           item.livro,
