@@ -209,6 +209,7 @@ class AppErrorBoundary extends Component {
 function App() {
   const [leituras, setLeituras] = useState([]);
   const [catalogo, setCatalogo] = useState([]);
+  const [erroCatalogo, setErroCatalogo] = useState('');
   const [progressoUsuario, setProgressoUsuario] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [carregandoProgresso, setCarregandoProgresso] = useState(false);
@@ -355,68 +356,96 @@ function App() {
     setCarregandoProgresso(false);
   }
 
-  // CORREÇÃO: carrega todos os 1.189 capítulos em páginas de até 1.000.
+  // Carrega os dados e repete automaticamente a consulta do catálogo
+  // quando houver falha temporária de rede ou do serviço Supabase.
   async function carregarDadosIniciais() {
     setCarregando(true);
-
-    const { data: planoData, error: planoError } = await supabase
-      .from('reading_plan')
-      .select('id, ano, mes, dia, referencia')
-      .eq('ano', 2027)
-      .order('mes')
-      .order('dia');
-
-    if (planoError) {
-      console.error('Erro ao carregar plano:', planoError);
-      setLeituras([]);
-    } else {
-      setLeituras(planoData || []);
-    }
-
-    const catalogoCompleto = [];
-    const limite = 1000;
-    let inicio = 0;
+    setErroCatalogo('');
 
     try {
-      while (true) {
-        const { data, error } = await supabase
-          .from('bible_chapters')
-          .select('livro, capitulo, classificacao, tema_principal')
-          .order('livro')
-          .order('capitulo')
-          .range(inicio, inicio + limite - 1);
+      const { data: planoData, error: planoError } = await supabase
+        .from('reading_plan')
+        .select('id, ano, mes, dia, referencia')
+        .eq('ano', 2027)
+        .order('mes')
+        .order('dia');
 
-        if (error) {
-          throw error;
-        }
-
-        catalogoCompleto.push(...(data || []));
-
-        if (!data || data.length < limite) {
-          break;
-        }
-
-        inicio += limite;
+      if (planoError) {
+        console.error('Erro ao carregar plano:', planoError);
+        setLeituras([]);
+      } else {
+        setLeituras(planoData || []);
       }
 
-      setCatalogo(catalogoCompleto);
+      const limite = 1000;
+      const maxTentativas = 3;
+      let ultimoErro = null;
+      let catalogoCarregado = null;
 
-      console.log(
-        'Catálogo bíblico carregado:',
-        catalogoCompleto.length,
-        'capítulos'
-      );
+      for (let tentativa = 1; tentativa <= maxTentativas; tentativa++) {
+        try {
+          const catalogoCompleto = [];
+          let inicio = 0;
 
-      console.log(
+          while (true) {
+            const { data, error } = await supabase
+              .from('bible_chapters')
+              .select('livro, capitulo, classificacao, tema_principal')
+              .order('livro')
+              .order('capitulo')
+              .range(inicio, inicio + limite - 1);
+
+            if (error) throw error;
+
+            catalogoCompleto.push(...(data || []));
+
+            if (!data || data.length < limite) break;
+            inicio += limite;
+          }
+
+          if (catalogoCompleto.length < TOTAL_CAPITULOS_BIBLIA) {
+            throw new Error(
+              `A tabela retornou ${catalogoCompleto.length} capítulos; eram esperados ${TOTAL_CAPITULOS_BIBLIA}. Verifique os registros e as permissões de leitura (RLS) da tabela bible_chapters.`
+            );
+          }
+
+          catalogoCarregado = catalogoCompleto;
+          ultimoErro = null;
+          break;
+        } catch (error) {
+          ultimoErro = error;
+          console.warn(
+            `Falha ao carregar catálogo bíblico (tentativa ${tentativa}/${maxTentativas}):`,
+            error
+          );
+
+          if (tentativa < maxTentativas) {
+            await new Promise((resolve) => setTimeout(resolve, 900 * tentativa));
+          }
+        }
+      }
+
+      if (!catalogoCarregado) {
+        throw ultimoErro || new Error('Não foi possível consultar a tabela bible_chapters.');
+      }
+
+      setCatalogo(catalogoCarregado);
+      setErroCatalogo('');
+
+      console.info('Catálogo bíblico carregado:', catalogoCarregado.length, 'capítulos');
+      console.info(
         'Livros disponíveis:',
-        new Set(catalogoCompleto.map((item) => item.livro)).size
+        new Set(catalogoCarregado.map((item) => item.livro)).size
       );
     } catch (error) {
-      console.error('Erro ao carregar catálogo:', error);
+      console.error('Erro definitivo ao carregar dados iniciais:', error);
       setCatalogo([]);
+      setErroCatalogo(
+        error?.message || 'Falha de comunicação com o Supabase ao consultar bible_chapters.'
+      );
+    } finally {
+      setCarregando(false);
     }
-
-    setCarregando(false);
   }
 
   useEffect(() => {
@@ -1669,9 +1698,25 @@ function App() {
                 {carregando ? (
                   <p>Carregando plano e catálogo bíblico...</p>
                 ) : catalogo.length === 0 ? (
-                  <p>
-                    Não foi possível carregar o catálogo bíblico. Verifique a tabela bible_chapters.
-                  </p>
+                  <div style={{ marginTop: '18px' }}>
+                    <p>
+                      Não foi possível carregar o catálogo bíblico após três tentativas.
+                      Verifique sua conexão e as permissões de leitura da tabela bible_chapters.
+                    </p>
+                    {erroCatalogo && (
+                      <p style={{ color: '#9b2c2c', fontSize: '13px', overflowWrap: 'anywhere' }}>
+                        Detalhe técnico: {erroCatalogo}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      className="gold-button"
+                      onClick={carregarDadosIniciais}
+                      style={{ marginTop: '10px' }}
+                    >
+                      Tentar carregar novamente
+                    </button>
+                  </div>
                 ) : (
                   <>
                     {modoLeitura === 'cronologica' && (
