@@ -680,16 +680,32 @@ function App() {
         completed_at: new Date().toISOString()
       }));
 
+      // INSERT simples: evita exigir política/permissão de UPDATE no RLS.
+      // A lista local já remove capítulos marcados; duplicidades concorrentes
+      // são tratadas sem apagar ou sobrescrever leituras existentes.
       const { error } = await supabase
         .from('user_chapter_progress')
-        .upsert(registros, {
-          onConflict: 'user_id,livro,capitulo',
-          ignoreDuplicates: true
-        });
+        .insert(registros);
+
+      if (error && error.code === '23505') {
+        // Outro clique/sessão pode ter gravado o mesmo capítulo ao mesmo tempo.
+        // Recarrega do banco e considera a leitura já salva.
+        await carregarProgressoUsuario(sessao.user.id);
+        await buscarRanking();
+        return;
+      }
 
       if (error) {
-        console.error('Erro ao marcar capítulos:', error);
-        alert('Não foi possível salvar a leitura. Tente novamente.');
+        console.error('Erro ao marcar capítulos:', {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        });
+        alert(
+          'Não foi possível salvar a leitura. Confira sua conexão e as permissões da tabela de progresso. ' +
+          (error.message || '')
+        );
         return;
       }
     } else {
@@ -814,11 +830,6 @@ function App() {
   async function zerarProgressoParticipante(participante) {
     if (!ehAdmin || !participante?.id) return;
 
-    if (participante.perfil !== 'participante') {
-      alert('Por segurança, somente o progresso de participantes pode ser zerado por aqui.');
-      return;
-    }
-
     const concluidas = progressoGeral.filter(
       (item) => item.user_id === participante.id
     ).length;
@@ -855,7 +866,7 @@ function App() {
 
       await buscarRanking();
       await carregarDadosAdmin();
-      alert(`O progresso de ${participante.nome} foi zerado. O cadastro foi mantido.`);
+      alert(`O progresso de ${participante.nome} foi zerado. A conta e os dados cadastrais foram mantidos.`);
     } catch (error) {
       console.error('Erro ao zerar progresso do participante:', error);
       alert(
@@ -1564,32 +1575,30 @@ function App() {
                             >
                               Ver histórico
                             </button>
-                            {participante.perfil === 'participante' && (
-                              <button
-                                type="button"
-                                disabled={
-                                  zerandoProgressoId === participante.id ||
-                                  excluindoParticipanteId === participante.id
-                                }
-                                onClick={() => zerarProgressoParticipante(participante)}
-                                style={{
-                                  marginTop: '10px',
-                                  marginRight: '10px',
-                                  padding: '11px 16px',
-                                  border: '1px solid #97643E',
-                                  borderRadius: '8px',
-                                  background: '#FFF8E9',
-                                  color: '#65432B',
-                                  fontWeight: 700,
-                                  cursor: zerandoProgressoId === participante.id ? 'wait' : 'pointer',
-                                  opacity: zerandoProgressoId === participante.id ? 0.65 : 1
-                                }}
-                              >
-                                {zerandoProgressoId === participante.id
-                                  ? 'Zerando progresso...'
-                                  : 'Zerar progresso'}
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              disabled={
+                                zerandoProgressoId === participante.id ||
+                                excluindoParticipanteId === participante.id
+                              }
+                              onClick={() => zerarProgressoParticipante(participante)}
+                              style={{
+                                marginTop: '10px',
+                                marginRight: '10px',
+                                padding: '11px 16px',
+                                border: '1px solid #97643E',
+                                borderRadius: '8px',
+                                background: '#FFF8E9',
+                                color: '#65432B',
+                                fontWeight: 700,
+                                cursor: zerandoProgressoId === participante.id ? 'wait' : 'pointer',
+                                opacity: zerandoProgressoId === participante.id ? 0.65 : 1
+                              }}
+                            >
+                              {zerandoProgressoId === participante.id
+                                ? 'Zerando progresso...'
+                                : 'Zerar progresso'}
+                            </button>
                             {participante.perfil === 'participante' && (
                               <button
                                 type="button"
