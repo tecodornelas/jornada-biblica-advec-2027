@@ -229,6 +229,7 @@ function App() {
   const [carregandoAdmin, setCarregandoAdmin] = useState(false);
   const [erroAdmin, setErroAdmin] = useState('');
   const [participanteSelecionado, setParticipanteSelecionado] = useState(null);
+  const [excluindoParticipanteId, setExcluindoParticipanteId] = useState(null);
 
   const [mostrarAcesso, setMostrarAcesso] = useState(false);
   const [modoAcesso, setModoAcesso] = useState('login');
@@ -772,6 +773,56 @@ function App() {
       setProgressoGeral([]);
     } finally {
       setCarregandoAdmin(false);
+    }
+  }
+
+  async function excluirParticipante(participante) {
+    if (!ehAdmin || !participante?.id) return;
+
+    // A interface só permite excluir contas comuns. A validação real
+    // também acontece no banco, dentro da função protegida por permissões.
+    if (participante.perfil !== 'participante') {
+      alert('Por segurança, somente contas de participantes podem ser excluídas por aqui.');
+      return;
+    }
+
+    const confirmado = window.confirm(
+      `ATENÇÃO: a exclusão de ${participante.nome} será permanente.\n\n` +
+      'O cadastro, o acesso à conta e todo o histórico de leituras serão apagados.\n\n' +
+      'Esta ação não poderá ser desfeita. Deseja continuar?'
+    );
+
+    if (!confirmado) return;
+
+    setExcluindoParticipanteId(participante.id);
+
+    try {
+      const { data, error } = await supabase.rpc('admin_delete_participant', {
+        p_user_id: participante.id
+      });
+
+      if (error) throw error;
+      if (data?.success === false) {
+        throw new Error(data.message || 'O banco não confirmou a exclusão.');
+      }
+
+      setParticipantes((atuais) => atuais.filter((item) => item.id !== participante.id));
+      setProgressoGeral((atuais) => atuais.filter((item) => item.user_id !== participante.id));
+      setParticipanteSelecionado((atual) =>
+        atual?.id === participante.id ? null : atual
+      );
+
+      await buscarTotalInscritos();
+      await buscarRanking();
+      alert(`O participante ${participante.nome} foi excluído com sucesso.`);
+    } catch (error) {
+      console.error('Erro ao excluir participante:', error);
+      alert(
+        'Não foi possível excluir o participante. Verifique se a função SQL admin_delete_participant foi criada no Supabase e se sua conta tem permissão administrativa.\n\n' +
+        (error?.message || 'Erro não identificado.')
+      );
+    } finally {
+      setExcluindoParticipanteId(null);
     }
   }
 
@@ -1422,6 +1473,28 @@ function App() {
                             >
                               Ver histórico
                             </button>
+                            {participante.perfil === 'participante' && (
+                              <button
+                                type="button"
+                                disabled={excluindoParticipanteId === participante.id}
+                                onClick={() => excluirParticipante(participante)}
+                                style={{
+                                  marginLeft: '10px',
+                                  padding: '11px 16px',
+                                  border: '1px solid #b42318',
+                                  borderRadius: '8px',
+                                  background: '#fff1f0',
+                                  color: '#b42318',
+                                  fontWeight: 700,
+                                  cursor: excluindoParticipanteId === participante.id ? 'wait' : 'pointer',
+                                  opacity: excluindoParticipanteId === participante.id ? 0.65 : 1
+                                }}
+                              >
+                                {excluindoParticipanteId === participante.id
+                                  ? 'Excluindo...'
+                                  : 'Excluir participante'}
+                              </button>
+                            )}
                           </article>
                         );
                       })
