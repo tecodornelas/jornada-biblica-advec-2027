@@ -1886,7 +1886,7 @@ function App() {
                   <h3>
                     Assembleia de Deus Vitória em Cristo | Somos Um!
                   </h3>
-                  <p>VISÃO | UNIDADE | AUTORIDADE | PALAVRA DE DEUS</p>
+                  <p>ORAÇÃO | VISÃO | UNIDADE | AUTORIDADE | PALAVRA DE DEUS</p>
                 </div>
               </section>
 
