@@ -213,6 +213,7 @@ function App() {
   const [progressoUsuario, setProgressoUsuario] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [carregandoProgresso, setCarregandoProgresso] = useState(false);
+  const [salvandoLeitura, setSalvandoLeitura] = useState(false);
 
   const [mesSelecionado, setMesSelecionado] = useState(1);
   const [modoLeitura, setModoLeitura] = useState('cronologica');
@@ -633,7 +634,7 @@ function App() {
   }
 
   async function atualizarCapitulos(referencias, marcar) {
-    if (!sessao) {
+    if (!sessao?.user?.id) {
       setMostrarAcesso(true);
       setModoRecuperacao(false);
       setModoAcesso(totalInscritosPublico < 500 ? 'cadastro' : 'login');
@@ -645,12 +646,17 @@ function App() {
       return;
     }
 
+    if (salvandoLeitura) return;
+
     const unicos = Array.from(
       new Map(
         referencias.map((item) => {
           const livroCanonico = localizarLivro(item.livro, catalogo) || item.livro;
           const capitulo = Number(item.capitulo);
-          return [chaveCapitulo(livroCanonico, capitulo), { livro: livroCanonico, capitulo }];
+          return [
+            chaveCapitulo(livroCanonico, capitulo),
+            { livro: livroCanonico, capitulo }
+          ];
         })
       ).values()
     );
@@ -660,82 +666,107 @@ function App() {
       return;
     }
 
-    if (marcar) {
-      const jaMarcados = new Set(
-        progressoUsuario.map(
-          (item) => chaveCapitulo(item.livro, item.capitulo)
-        )
-      );
+    setSalvandoLeitura(true);
 
-      const faltantes = unicos.filter(
-        (item) => !jaMarcados.has(`${item.livro}|${item.capitulo}`)
-      );
-
-      if (faltantes.length === 0) return;
-
-      const registros = faltantes.map((item) => ({
-        user_id: sessao.user.id,
-        livro: item.livro,
-        capitulo: item.capitulo,
-        completed_at: new Date().toISOString()
-      }));
-
-      // INSERT simples: evita exigir política/permissão de UPDATE no RLS.
-      // A lista local já remove capítulos marcados; duplicidades concorrentes
-      // são tratadas sem apagar ou sobrescrever leituras existentes.
-      const { error } = await supabase
-        .from('user_chapter_progress')
-        .insert(registros);
-
-      if (error && error.code === '23505') {
-        // Outro clique/sessão pode ter gravado o mesmo capítulo ao mesmo tempo.
-        // Recarrega do banco e considera a leitura já salva.
-        await carregarProgressoUsuario(sessao.user.id);
-        await buscarRanking();
-        return;
-      }
-
-      if (error) {
-        console.error('Erro ao marcar capítulos:', {
-          message: error.message,
-          details: error.details,
-          hint: error.hint,
-          code: error.code
-        });
-        alert(
-          'Não foi possível salvar a leitura. Confira sua conexão e as permissões da tabela de progresso. ' +
-          (error.message || '')
+    try {
+      if (marcar) {
+        const jaMarcados = new Set(
+          progressoUsuario.map((item) =>
+            chaveCapitulo(item.livro, item.capitulo)
+          )
         );
-        return;
-      }
-    } else {
-      // Exclui somente os capítulos selecionados.
-      // Não apaga outros capítulos do mesmo livro.
-      const porLivro = {};
 
-      unicos.forEach((item) => {
-        if (!porLivro[item.livro]) porLivro[item.livro] = [];
-        porLivro[item.livro].push(item.capitulo);
-      });
+        const faltantes = unicos.filter(
+          (item) => !jaMarcados.has(chaveCapitulo(item.livro, item.capitulo))
+        );
 
-      for (const [livro, capitulos] of Object.entries(porLivro)) {
+        if (faltantes.length === 0) return;
+
+        const registros = faltantes.map((item) => ({
+          user_id: sessao.user.id,
+          livro: item.livro,
+          capitulo: item.capitulo,
+          completed_at: new Date().toISOString()
+        }));
+
         const { error } = await supabase
           .from('user_chapter_progress')
-          .delete()
-          .eq('user_id', sessao.user.id)
-          .eq('livro', livro)
-          .in('capitulo', capitulos);
+          .insert(registros);
 
         if (error) {
-          console.error('Erro ao desmarcar capítulos:', error);
-          alert('Não foi possível atualizar a leitura. Tente novamente.');
-          return;
+          if (error.code === '23505') {
+            // O registro já existe no banco: atualiza a tela a partir da fonte oficial.
+            await carregarProgressoUsuario(sessao.user.id);
+            await buscarRanking();
+            return;
+          }
+          throw error;
         }
-      }
-    }
 
-    await carregarProgressoUsuario(sessao.user.id);
-    await buscarRanking();
+        // Atualização otimista após confirmação do INSERT. Assim, a tela
+        // não depende de uma segunda consulta SELECT para mostrar a marcação.
+        setProgressoUsuario((atuais) => {
+          const mapa = new Map(
+            atuais.map((item) => [
+              chaveCapitulo(item.livro, item.capitulo),
+              item
+            ])
+          );
+          registros.forEach((item) => {
+            mapa.set(chaveCapitulo(item.livro, item.capitulo), item);
+          });
+          return Array.from(mapa.values());
+        });
+      } else {
+        const porLivro = {};
+        unicos.forEach((item) => {
+          if (!porLivro[item.livro]) porLivro[item.livro] = [];
+          porLivro[item.livro].push(item.capitulo);
+        });
+
+        for (const [livro, capitulos] of Object.entries(porLivro)) {
+          const { error } = await supabase
+            .from('user_chapter_progress')
+            .delete()
+            .eq('user_id', sessao.user.id)
+            .eq('livro', livro)
+            .in('capitulo', capitulos);
+
+          if (error) throw error;
+        }
+
+        const removidos = new Set(
+          unicos.map((item) => chaveCapitulo(item.livro, item.capitulo))
+        );
+        setProgressoUsuario((atuais) =>
+          atuais.filter(
+            (item) => !removidos.has(chaveCapitulo(item.livro, item.capitulo))
+          )
+        );
+      }
+
+      // Reconsulta para reconciliar os dados e atualiza o ranking.
+      // Se o SELECT falhar, a atualização local já confirmada permanece visível.
+      await carregarProgressoUsuario(sessao.user.id);
+      await buscarRanking();
+    } catch (error) {
+      console.error('Erro ao atualizar progresso da leitura:', {
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
+
+      // Se uma operação parcial ocorreu (por exemplo, remoção em mais de um
+      // livro), tenta reconciliar o estado local antes de avisar o usuário.
+      await carregarProgressoUsuario(sessao.user.id);
+      alert(
+        'Não foi possível salvar sua leitura no banco de dados. ' +
+        (error?.message || 'Verifique as permissões da tabela user_chapter_progress no Supabase.')
+      );
+    } finally {
+      setSalvandoLeitura(false);
+    }
   }
 
   async function handleMarcarCapitulo(livro, capitulo) {
@@ -1874,7 +1905,7 @@ function App() {
                                 <input
                                   type="checkbox"
                                   checked={concluida}
-                                  disabled={capitulos.length === 0}
+                                  disabled={capitulos.length === 0 || salvandoLeitura}
                                   onChange={() =>
                                     handleMarcarLeituraCronologica(leitura)
                                   }
@@ -1963,7 +1994,7 @@ function App() {
                                     </h3>
                                     <button
                                       className="gold-button"
-                                      disabled={carregandoProgresso}
+                                      disabled={carregandoProgresso || salvandoLeitura}
                                       onClick={() =>
                                         handleMarcarCapitulo(
                                           item.livro,
