@@ -1,5 +1,5 @@
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Component, useEffect, useMemo, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import {
   BookOpen,
@@ -58,3 +58,6 @@ function normalizarNomeLivro(nome = '') {
 function chaveCapitulo(livro, capitulo) {
   return `${normalizarNomeLivro(livro)}|${Number(capitulo)}`;
 }
+
+function localizarLivro(nome, catalogo) {
+  const procurado = normalizarNomeLivro(nome);
